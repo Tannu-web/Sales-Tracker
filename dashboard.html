@@ -1,0 +1,113 @@
+{% extends "base.html" %}
+{% block title %}Dashboard — Sales Tracker{% endblock %}
+{% block page_title %}Dashboard{% endblock %}
+{% block page_sub %}Welcome back, {{ user.name }} · {{ user.role }}{% endblock %}
+
+{% block content %}
+<div class="stat-grid">
+  <div class="stat-card" style="--accent-color: var(--accent);">
+    <span class="stat-icon">👥</span>
+    <div class="stat-label">Total Clients</div>
+    <div class="stat-value">{{ stats.total }}</div>
+    <div class="stat-sub">In your pipeline</div>
+  </div>
+  <div class="stat-card" style="--accent-color: var(--accent3);">
+    <span class="stat-icon">📅</span>
+    <div class="stat-label">Today's Follow-ups</div>
+    <div class="stat-value">{{ stats.today_fu }}</div>
+    <div class="stat-sub">Scheduled today</div>
+  </div>
+  <div class="stat-card" style="--accent-color: var(--danger);">
+    <span class="stat-icon">⚠️</span>
+    <div class="stat-label">Missed Follow-ups</div>
+    <div class="stat-value">{{ stats.missed }}</div>
+    <div class="stat-sub">Needs attention</div>
+  </div>
+  <div class="stat-card" style="--accent-color: var(--accent2);">
+    <span class="stat-icon">✅</span>
+    <div class="stat-label">Closed Deals</div>
+    <div class="stat-value">{{ stats.closed }}</div>
+    <div class="stat-sub">Completed</div>
+  </div>
+</div>
+
+<div style="display:grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 24px;">
+  <div class="card">
+    <h3 style="font-family:'Syne',sans-serif; font-size:15px; margin-bottom:16px;">Quick Actions</h3>
+    <div style="display:flex; flex-direction:column; gap:10px;">
+      <a href="/prospect/new" class="btn btn-primary" style="justify-content:center; padding:12px;">➕ Add New Client / Meeting</a>
+      <a href="/followups?view=today" class="btn btn-ghost" style="justify-content:center; padding:12px;">📅 Today's Follow-ups ({{ stats.today_fu }})</a>
+      <a href="/followups?view=missed" class="btn btn-danger" style="justify-content:center; padding:12px;">⚠️ Missed Follow-ups ({{ stats.missed }})</a>
+      <a href="/followups?view=range" class="btn btn-ghost" style="justify-content:center; padding:12px;">📊 Custom Date Range</a>
+    </div>
+  </div>
+  <div class="card">
+    <h3 style="font-family:'Syne',sans-serif; font-size:15px; margin-bottom:16px;">Follow-up Overview</h3>
+    <div id="chartWrap" style="height:160px; display:flex; align-items:flex-end; gap:8px; padding:0 8px;">
+      <div style="color:var(--muted); font-size:13px; width:100%; text-align:center; align-self:center;">Loading chart...</div>
+    </div>
+  </div>
+</div>
+
+<div class="card">
+  <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px;">
+    <h3 style="font-family:'Syne',sans-serif; font-size:15px;">Recent Clients</h3>
+    <a href="/prospects" class="btn btn-ghost btn-sm">View All →</a>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th><th>Profile</th><th>Status</th><th>Product</th>
+          <th>Next Follow-up</th><th>RM</th><th>Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for p in prospects %}
+        <tr>
+          <td><strong>{{ p.name }}</strong><br><small style="color:var(--muted)">{{ p.email }}</small></td>
+          <td>{{ p.profile }}</td>
+          <td>
+            <span class="badge badge-{{ p.status.lower().replace(' ','-').replace('/','-') }}">{{ p.status }}</span>
+          </td>
+          <td><span style="background:rgba(59,130,246,0.1);color:#93c5fd;padding:2px 8px;border-radius:5px;font-size:11px;font-weight:600;">{{ p.product }}</span></td>
+          <td>{{ p.next_followup_date or '—' }}</td>
+          <td>{{ p.rm }}</td>
+          <td><a href="/prospect/{{ p.id }}/edit" class="btn btn-ghost btn-sm">Edit</a></td>
+        </tr>
+        {% else %}
+        <tr><td colspan="7" style="text-align:center;color:var(--muted);padding:32px;">No clients yet. <a href="/prospect/new" style="color:var(--accent)">Add one →</a></td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<script>
+fetch('/api/stats').then(r=>r.json()).then(data => {
+  const wrap = document.getElementById('chartWrap');
+  wrap.innerHTML = '';
+  const sc = data.status_counts;
+  const max = Math.max(...Object.values(sc), 1);
+  const colors = {
+    'Follow-Up':'#f59e0b','Closed':'#10b981','Interested':'#3b82f6',
+    'Warm':'#fb923c','Cold':'#94a3b8','Unknown':'#64748b'
+  };
+  Object.entries(sc).forEach(([k,v]) => {
+    const col = document.createElement('div');
+    col.style.cssText = `flex:1;display:flex;flex-direction:column;align-items:center;gap:6px`;
+    const bar = document.createElement('div');
+    const h = Math.max((v/max)*130, 8);
+    bar.style.cssText = `width:100%;height:${h}px;background:${colors[k]||'#3b82f6'};border-radius:6px 6px 0 0;transition:height 0.3s;`;
+    const lbl = document.createElement('div');
+    lbl.style.cssText = 'font-size:10px;color:#64748b;text-align:center;';
+    lbl.textContent = k;
+    const val = document.createElement('div');
+    val.style.cssText = 'font-size:11px;font-weight:700;color:#f1f5f9;';
+    val.textContent = v;
+    col.append(val, bar, lbl);
+    wrap.appendChild(col);
+  });
+});
+</script>
+{% endblock %}

@@ -1,0 +1,113 @@
+{% extends "base.html" %}
+{% block title %}{% if mode=='new' %}Add Client{% else %}Edit Client{% endif %} — Sales Tracker{% endblock %}
+{% block page_title %}{% if mode=='new' %}Add New Client{% else %}Edit Client{% endif %}{% endblock %}
+{% block page_sub %}{% if mode=='edit' %}Editing: {{ prospect.name }}{% else %}Enter client / meeting details{% endif %}{% endblock %}
+
+{% block content %}
+<div style="max-width:800px;">
+<form method="POST">
+<div class="card">
+  <h3 style="font-family:'Syne',sans-serif;font-size:16px;margin-bottom:24px;padding-bottom:16px;border-bottom:1px solid var(--border);">
+    👤 Client Information
+  </h3>
+  <div class="form-grid">
+    <div class="form-field">
+      <label class="fl">Client Name *</label>
+      <input class="form-input" type="text" name="name" required value="{{ prospect.name if prospect else '' }}" placeholder="Full name">
+    </div>
+    <div class="form-field">
+      <label class="fl">Phone Number</label>
+      <input class="form-input" type="text" name="phone" value="{{ prospect.phone if prospect else '' }}" placeholder="Mobile number">
+    </div>
+    <div class="form-field">
+      <label class="fl">Email Address</label>
+      <input class="form-input" type="email" name="email" value="{{ prospect.email if prospect else '' }}" placeholder="email@example.com">
+    </div>
+    <div class="form-field">
+      <label class="fl">Profile / Type</label>
+      <select class="form-select" name="profile">
+        <option value="">Select profile...</option>
+        {% for opt in ['Retailer','Distributor','Contractor','Architect','Interior Designer','Door Brand','Developer','Other'] %}
+        <option value="{{ opt }}" {% if prospect and prospect.profile==opt %}selected{% endif %}>{{ opt }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="form-field full">
+      <label class="fl">Full Address</label>
+      <input class="form-input" type="text" name="address" value="{{ prospect.address if prospect else '' }}" placeholder="Complete address">
+    </div>
+    <div class="form-field">
+      <label class="fl">Area / City</label>
+      <input class="form-input" type="text" name="area" value="{{ prospect.area if prospect else '' }}" placeholder="Area or city">
+    </div>
+    <div class="form-field">
+      <label class="fl">Source</label>
+      <select class="form-select" name="source">
+        <option value="">Select source...</option>
+        {% for opt in ['Referral','Cold Call','Website','Direct','Reference','LinkedIn','Exhibition','Social Media','Other'] %}
+        <option value="{{ opt }}" {% if prospect and prospect.source==opt %}selected{% endif %}>{{ opt }}</option>
+        {% endfor %}
+      </select>
+    </div>
+  </div>
+</div>
+
+<div class="card" style="margin-top:20px;">
+  <h3 style="font-family:'Syne',sans-serif;font-size:16px;margin-bottom:24px;padding-bottom:16px;border-bottom:1px solid var(--border);">
+    📋 Meeting & Follow-up Details
+  </h3>
+  <div class="form-grid">
+    <div class="form-field">
+      <label class="fl">Status</label>
+      <select class="form-select" name="status">
+        <option value="">Select status...</option>
+        {% for opt in ['Cold','Warm','Interested','Follow-Up','Closed'] %}
+        <option value="{{ opt }}" {% if prospect and prospect.status==opt %}selected{% endif %}>{{ opt }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="form-field">
+      <label class="fl">Product</label>
+      <select class="form-select" name="product">
+        <option value="">Select product...</option>
+        {% for opt in ['CP','MF','INSR','LOAN','OTHER'] %}
+        <option value="{{ opt }}" {% if prospect and prospect.product==opt %}selected{% endif %}>{{ opt }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="form-field">
+      <label class="fl">Last Meeting Date</label>
+      <input class="form-input" type="date" name="last_meet_date" value="{{ prospect.last_meet_date if prospect else '' }}">
+    </div>
+    <div class="form-field">
+      <label class="fl">Next Follow-up / Meeting Date</label>
+      <input class="form-input" type="date" name="next_followup_date" value="{{ prospect.next_followup_date if prospect else '' }}">
+    </div>
+    <div class="form-field">
+      <label class="fl">Joint Meet?</label>
+      <select class="form-select" name="joint_meet">
+        <option value="No" {% if not prospect or prospect.joint_meet=='No' %}selected{% endif %}>No</option>
+        <option value="Yes" {% if prospect and prospect.joint_meet=='Yes' %}selected{% endif %}>Yes</option>
+      </select>
+    </div>
+    <div class="form-field full">
+      <label class="fl">Remarks / Notes</label>
+      <textarea class="form-textarea" name="remarks" placeholder="Meeting notes, client needs, follow-up action...">{{ prospect.remarks if prospect else '' }}</textarea>
+    </div>
+  </div>
+</div>
+
+<div style="display:flex;gap:12px;margin-top:20px;align-items:center;">
+  <button type="submit" class="btn btn-primary" style="padding:12px 28px;font-size:14px;">
+    {% if mode=='new' %}✅ Save Client{% else %}💾 Update Client{% endif %}
+  </button>
+  <a href="/prospects" class="btn btn-ghost" style="padding:12px 20px;">← Back</a>
+  {% if mode=='edit' %}
+  <span style="color:var(--muted);font-size:12px;margin-left:auto;">
+    RM: {{ prospect.rm }} · {{ prospect.rm_email }}
+  </span>
+  {% endif %}
+</div>
+</form>
+</div>
+{% endblock %}

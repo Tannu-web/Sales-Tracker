@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sales Tracker — Login</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --bg: #0a0f1e;
+    --card: #111827;
+    --border: #1e2d45;
+    --accent: #3b82f6;
+    --accent2: #10b981;
+    --text: #f1f5f9;
+    --muted: #64748b;
+    --danger: #ef4444;
+  }
+  body {
+    background: var(--bg);
+    font-family: 'DM Sans', sans-serif;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-image: radial-gradient(ellipse at 20% 50%, rgba(59,130,246,0.08) 0%, transparent 60%),
+                      radial-gradient(ellipse at 80% 20%, rgba(16,185,129,0.06) 0%, transparent 50%);
+  }
+  .wrap { width: 100%; max-width: 440px; padding: 24px; }
+  .brand { text-align: center; margin-bottom: 40px; }
+  .brand-icon {
+    width: 56px; height: 56px;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    border-radius: 16px;
+    display: inline-flex; align-items: center; justify-content: center;
+    font-size: 24px; margin-bottom: 16px;
+  }
+  .brand h1 { font-family: 'Syne', sans-serif; font-size: 28px; font-weight: 800; color: var(--text); letter-spacing: -0.5px; }
+  .brand p { color: var(--muted); font-size: 14px; margin-top: 4px; }
+  
+  .role-tabs { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin-bottom: 28px; }
+  .role-tab {
+    padding: 10px; border: 1.5px solid var(--border); border-radius: 10px;
+    background: transparent; color: var(--muted); font-family: 'DM Sans', sans-serif;
+    font-size: 13px; font-weight: 500; cursor: pointer; transition: all 0.2s; text-align: center;
+  }
+  .role-tab:hover { border-color: var(--accent); color: var(--text); }
+  .role-tab.active { border-color: var(--accent); background: rgba(59,130,246,0.12); color: var(--accent); }
+  .role-tab .icon { font-size: 18px; display: block; margin-bottom: 4px; }
+
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: 20px; padding: 32px; }
+  .field { margin-bottom: 20px; }
+  label { display: block; font-size: 12px; font-weight: 500; color: var(--muted); text-transform: uppercase; letter-spacing: 0.8px; margin-bottom: 8px; }
+  input {
+    width: 100%; padding: 12px 16px;
+    background: rgba(255,255,255,0.04); border: 1.5px solid var(--border);
+    border-radius: 10px; color: var(--text); font-family: 'DM Sans', sans-serif; font-size: 14px;
+    transition: border-color 0.2s; outline: none;
+  }
+  input:focus { border-color: var(--accent); background: rgba(59,130,246,0.06); }
+  
+  .btn-login {
+    width: 100%; padding: 14px; border: none; border-radius: 12px;
+    background: linear-gradient(135deg, var(--accent), #2563eb);
+    color: white; font-family: 'Syne', sans-serif; font-size: 15px; font-weight: 700;
+    cursor: pointer; transition: all 0.2s; margin-top: 8px; letter-spacing: 0.3px;
+  }
+  .btn-login:hover { transform: translateY(-1px); box-shadow: 0 8px 24px rgba(59,130,246,0.3); }
+  .btn-login:active { transform: translateY(0); }
+
+  .error-toast {
+    display: none; background: rgba(239,68,68,0.12); border: 1px solid rgba(239,68,68,0.3);
+    border-radius: 10px; padding: 12px 16px; color: #fca5a5; font-size: 13px;
+    margin-bottom: 20px; text-align: center;
+  }
+  .error-toast.show { display: block; }
+  .back-link { text-align: center; margin-top: 20px; }
+  .back-link a { color: var(--muted); font-size: 13px; text-decoration: none; }
+  .back-link a:hover { color: var(--accent); }
+  
+  .hint { font-size: 11px; color: var(--muted); margin-top: 6px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="brand">
+    <div class="brand-icon">📊</div>
+    <h1>Sales Tracker</h1>
+    <p>Performance Management System</p>
+  </div>
+
+  <div class="role-tabs">
+    <button class="role-tab active" data-role="owner" onclick="selectRole('owner',this)">
+      <span class="icon">👑</span>Owner
+    </button>
+    <button class="role-tab" data-role="admin" onclick="selectRole('admin',this)">
+      <span class="icon">🛡️</span>Admin
+    </button>
+    <button class="role-tab" data-role="user" onclick="selectRole('user',this)">
+      <span class="icon">👤</span>RM / User
+    </button>
+  </div>
+
+  <div class="card">
+    <div class="error-toast" id="errorToast"></div>
+    <div class="field">
+      <label>Email Address</label>
+      <input type="email" id="email" placeholder="your@email.com" autocomplete="email">
+    </div>
+    <div class="field">
+      <label>Password</label>
+      <input type="password" id="password" placeholder="••••••••" autocomplete="current-password">
+      <p class="hint">Use the password from your user record</p>
+    </div>
+    <button class="btn-login" onclick="doLogin()">Sign In →</button>
+    <div class="back-link" style="margin-top:16px;">
+      <a href="#" onclick="clearForm()">← Clear / Reset</a>
+    </div>
+  </div>
+</div>
+
+<script>
+let selectedRole = 'owner';
+
+function selectRole(role, el) {
+  selectedRole = role;
+  document.querySelectorAll('.role-tab').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+  hideError();
+}
+
+function doLogin() {
+  const email = document.getElementById('email').value.trim();
+  const password = document.getElementById('password').value.trim();
+  
+  if (!email || !password) {
+    showError('Please enter both email and password.');
+    return;
+  }
+
+  const fd = new FormData();
+  fd.append('role_type', selectedRole);
+  fd.append('email', email);
+  fd.append('password', password);
+
+  fetch('/login', { method: 'POST', body: fd })
+    .then(r => {
+      if (r.ok) {
+        window.location.href = '/dashboard';
+      } else {
+        return r.json().then(d => showError(d.error || 'Unauthorized Access!'));
+      }
+    })
+    .catch(() => showError('Connection error. Please try again.'));
+}
+
+function showError(msg) {
+  const t = document.getElementById('errorToast');
+  t.textContent = '⚠️ ' + msg;
+  t.classList.add('show');
+}
+function hideError() { document.getElementById('errorToast').classList.remove('show'); }
+function clearForm() {
+  document.getElementById('email').value = '';
+  document.getElementById('password').value = '';
+  hideError();
+}
+
+document.addEventListener('keydown', e => { if(e.key==='Enter') doLogin(); });
+</script>
+</body>
+</html>

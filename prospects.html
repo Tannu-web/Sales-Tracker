@@ -1,0 +1,116 @@
+{% extends "base.html" %}
+{% block title %}Clients — Sales Tracker{% endblock %}
+{% block page_title %}Clients & Prospects{% endblock %}
+{% block page_sub %}{{ prospects|length }} records found{% endblock %}
+
+{% block content %}
+<form method="GET" action="/prospects">
+<div class="filter-bar">
+  <input class="filter-input" name="search" placeholder="🔍 Search name, email, phone..." value="{{ filters.search }}" style="min-width:220px;">
+  
+  <select class="filter-select" name="status">
+    <option value="">All Status</option>
+    {% for s in statuses %}
+    <option value="{{ s }}" {% if filters.status==s %}selected{% endif %}>{{ s }}</option>
+    {% endfor %}
+  </select>
+
+  <select class="filter-select" name="product">
+    <option value="">All Products</option>
+    {% for p in products %}
+    <option value="{{ p }}" {% if filters.product==p %}selected{% endif %}>{{ p }}</option>
+    {% endfor %}
+  </select>
+
+  <select class="filter-select" name="area">
+    <option value="">All Areas</option>
+    {% for a in areas %}
+    <option value="{{ a }}" {% if filters.area==a %}selected{% endif %}>{{ a }}</option>
+    {% endfor %}
+  </select>
+
+  {% if user.role in ['Admin','Owner'] %}
+  <select class="filter-select" name="rm">
+    <option value="">All RMs</option>
+    {% for r in rms %}
+    <option value="{{ r }}" {% if filters.rm==r %}selected{% endif %}>{{ r }}</option>
+    {% endfor %}
+  </select>
+  {% endif %}
+
+  <button type="submit" class="btn btn-primary">Filter</button>
+  <a href="/prospects" class="btn btn-ghost">Clear</a>
+</div>
+</form>
+
+<div class="card">
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Client Name</th>
+          <th>Profile</th>
+          <th>Product</th>
+          <th>Status</th>
+          <th>Last Meet</th>
+          <th>Next Follow-up</th>
+          <th>Area</th>
+          {% if user.role in ['Admin','Owner'] %}<th>RM</th>{% endif %}
+          <th>Remarks</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for p in prospects %}
+        <tr>
+          <td style="color:var(--muted);font-size:11px;">{{ p.id }}</td>
+          <td>
+            <strong>{{ p.name }}</strong><br>
+            <small style="color:var(--muted);">{{ p.phone }}</small><br>
+            <small style="color:var(--muted);">{{ p.email }}</small>
+          </td>
+          <td>{{ p.profile }}</td>
+          <td><span style="background:rgba(59,130,246,0.1);color:#93c5fd;padding:2px 8px;border-radius:5px;font-size:11px;font-weight:600;">{{ p.product }}</span></td>
+          <td>
+            {% set sc = p.status.lower().replace(' ','-') %}
+            <span class="badge badge-{{ sc }}">{{ p.status }}</span>
+          </td>
+          <td style="font-size:12px;">{{ p.last_meet_date or '—' }}</td>
+          <td style="font-size:12px;">
+            {% if p.next_followup_date %}
+              {% set nfd = p.next_followup_date %}
+              <span style="{% if nfd < today %}color:#fca5a5;{% elif nfd == today %}color:#6ee7b7;{% else %}color:var(--text);{% endif %}">
+                {{ nfd }}
+              </span>
+            {% else %}—{% endif %}
+          </td>
+          <td>{{ p.area }}</td>
+          {% if user.role in ['Admin','Owner'] %}
+          <td>
+            <span style="font-size:12px;background:rgba(16,185,129,0.1);color:#6ee7b7;padding:2px 8px;border-radius:5px;">{{ p.rm }}</span>
+          </td>
+          {% endif %}
+          <td style="max-width:160px;font-size:12px;color:var(--muted);">{{ p.remarks }}</td>
+          <td>
+            {% if user.role != 'User' or p.rm_email.lower() == user.email.lower() %}
+            <a href="/prospect/{{ p.id }}/edit" class="btn btn-ghost btn-sm">✏️ Edit</a>
+            {% endif %}
+          </td>
+        </tr>
+        {% else %}
+        <tr>
+          <td colspan="12" style="text-align:center;color:var(--muted);padding:48px;">
+            No records found. <a href="/prospect/new" style="color:var(--accent)">Add a client →</a>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<script>
+const today = new Date().toISOString().split('T')[0];
+</script>
+{% endblock %}

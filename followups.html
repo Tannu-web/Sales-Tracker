@@ -1,0 +1,113 @@
+{% extends "base.html" %}
+{% block title %}Follow-ups — Sales Tracker{% endblock %}
+{% block page_title %}Follow-ups{% endblock %}
+{% block page_sub %}{{ title }}{% endblock %}
+
+{% block content %}
+<div class="fu-tabs">
+  <a href="/followups?view=today" class="fu-tab {% if view=='today' %}active{% endif %}">📅 Today</a>
+  <a href="/followups?view=tomorrow" class="fu-tab {% if view=='tomorrow' %}active{% endif %}">🌅 Tomorrow</a>
+  <a href="/followups?view=next7" class="fu-tab {% if view=='next7' %}active{% endif %}">📆 Next 7 Days</a>
+  <a href="/followups?view=missed" class="fu-tab danger {% if view=='missed' %}active{% endif %}">⚠️ Missed</a>
+  <a href="/followups?view=over30" class="fu-tab danger {% if view=='over30' %}active{% endif %}">🕐 30+ Days</a>
+  <a href="/followups?view=range" class="fu-tab {% if view=='range' %}active{% endif %}">📊 Custom Range</a>
+</div>
+
+{% if view == 'range' %}
+<div class="card" style="margin-bottom:20px;">
+  <h3 style="font-family:'Syne',sans-serif;font-size:14px;margin-bottom:16px;">Select Date Range</h3>
+  <form method="GET" action="/followups" style="display:flex;gap:12px;align-items:flex-end;flex-wrap:wrap;">
+    <input type="hidden" name="view" value="range">
+    <div>
+      <label style="display:block;font-size:11px;text-transform:uppercase;letter-spacing:0.7px;color:var(--muted);margin-bottom:6px;">From Date</label>
+      <input class="filter-input" type="date" name="from_date" value="{{ from_date }}" required>
+    </div>
+    <div>
+      <label style="display:block;font-size:11px;text-transform:uppercase;letter-spacing:0.7px;color:var(--muted);margin-bottom:6px;">To Date</label>
+      <input class="filter-input" type="date" name="to_date" value="{{ to_date }}" required>
+    </div>
+    <button type="submit" class="btn btn-primary">Apply Range</button>
+    {% if from_date and to_date %}
+    <span style="align-self:center;color:var(--muted);font-size:13px;">
+      Showing {{ prospects|length }} follow-ups between {{ from_date }} and {{ to_date }}
+    </span>
+    {% endif %}
+  </form>
+</div>
+{% endif %}
+
+<div class="card">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;">
+    <h3 style="font-family:'Syne',sans-serif;font-size:15px;">
+      {{ title }} — <span style="color:var(--accent)">{{ prospects|length }} records</span>
+    </h3>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Client Name</th>
+          <th>Phone</th>
+          <th>Profile</th>
+          <th>Status</th>
+          <th>Product</th>
+          <th>Last Meet</th>
+          <th>Next Follow-up</th>
+          <th>Remarks</th>
+          {% if user.role in ['Admin','Owner'] %}<th>RM</th>{% endif %}
+          <th>Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for p in prospects %}
+        <tr>
+          <td>
+            <strong>{{ p.name }}</strong><br>
+            <small style="color:var(--muted)">{{ p.email }}</small>
+          </td>
+          <td style="font-size:12px;">{{ p.phone }}</td>
+          <td>{{ p.profile }}</td>
+          <td>
+            <span class="badge badge-{{ p.status.lower().replace(' ','-') }}">{{ p.status }}</span>
+          </td>
+          <td><span style="background:rgba(59,130,246,0.1);color:#93c5fd;padding:2px 8px;border-radius:5px;font-size:11px;font-weight:600;">{{ p.product }}</span></td>
+          <td style="font-size:12px;">{{ p.last_meet_date or '—' }}</td>
+          <td style="font-size:12px;">
+            {% if p.next_followup_date %}
+            <strong style="{% if p.next_followup_date < today_str %}color:#fca5a5;{% elif p.next_followup_date == today_str %}color:#6ee7b7;font-weight:700;{% else %}color:var(--text);{% endif %}">
+              {{ p.next_followup_date }}
+            </strong>
+            {% else %}—{% endif %}
+          </td>
+          <td style="font-size:12px;color:var(--muted);max-width:150px;">{{ p.remarks }}</td>
+          {% if user.role in ['Admin','Owner'] %}
+          <td>
+            <span style="font-size:12px;background:rgba(16,185,129,0.1);color:#6ee7b7;padding:2px 8px;border-radius:5px;">{{ p.rm }}</span>
+          </td>
+          {% endif %}
+          <td>
+            {% if user.role != 'User' or p.rm_email.lower() == user.email.lower() %}
+            <a href="/prospect/{{ p.id }}/edit" class="btn btn-ghost btn-sm">✏️ Edit</a>
+            {% endif %}
+          </td>
+        </tr>
+        {% else %}
+        <tr>
+          <td colspan="10" style="text-align:center;color:var(--muted);padding:48px;">
+            {% if view == 'range' and not from_date %}
+              Select a date range above to view follow-ups.
+            {% else %}
+              No follow-ups found for this filter. 🎉
+            {% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<script>
+const today_str = new Date().toISOString().split('T')[0];
+</script>
+{% endblock %}
